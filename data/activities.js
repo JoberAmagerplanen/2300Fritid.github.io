@@ -384,7 +384,7 @@ const activities = [
     id: 2,
     title: "Aerobic for piger (Amager Healthy Girls)",
     category: "Dans & bevægelse",
-    x: 14.2,
+    x: 15.2,
     y: 46.1,
     location: "A-huset, Amagerfælledvej 73",
     description: "Aerobic er en kombination af dans og fitness, hvor du får pulsen op og sved på panden. Aerobic er for alle uanset hvilken form du er i eller om du har dyrket motion i forvejen. Fra 13 år - kræver tilmelding.",
