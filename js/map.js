@@ -21,6 +21,9 @@ const activeFilters = {
 // Holder styr på om "Kun gratis"-filteret er slået til
 let showOnlyFree = false;
 
+// Holder styr på valgt alder i aldersfilteret (null = alle aldre)
+let selectedAge = null;
+
 // Holder styr på aktuel åben popup
 let currentPopup = null;
 
@@ -75,6 +78,68 @@ function renderPriceBadge(price) {
   return `<span class="price-badge ${priceClass}">${escapeHtml(price)}</span>`;
 }
 
+/**
+ * Giver den tekst, der skal vises for en aktivitets alder.
+ * Bruger "text" hvis den findes, ellers genereres den ud fra min/max:
+ * "8-15 år" / "Fra 13 år" / "Op til 10 år".
+ * Returnerer en tom streng, hvis der ikke er noget at vise.
+ */
+function getAgeText(age) {
+  if (!age) {
+    return '';
+  }
+  if (age.text && age.text.trim()) {
+    return age.text.trim();
+  }
+  const hasMin = typeof age.min === 'number';
+  const hasMax = typeof age.max === 'number';
+  if (hasMin && hasMax) {
+    return `${age.min}-${age.max} år`;
+  }
+  if (hasMin) {
+    return `Fra ${age.min} år`;
+  }
+  if (hasMax) {
+    return `Op til ${age.max} år`;
+  }
+  return '';
+}
+
+/**
+ * Renderer alder-rækken i popup'en. Ingen række, hvis aktiviteten
+ * ikke har en alder.
+ */
+function renderAgeRow(age) {
+  const text = getAgeText(age);
+  if (!text) {
+    return '';
+  }
+  return `
+        <p class="popup-row">
+          <strong>👥 Alder:</strong> ${escapeHtml(text)}
+        </p>`;
+}
+
+/**
+ * Tjekker om en valgt alder passer til en pin.
+ * Ingen valgt alder = alt passer. Mangler pin'en min/max, har den
+ * ingen grænse på den side (og aktiviteter helt uden alder vises for alle).
+ */
+function passesAgeFilter(element) {
+  if (selectedAge === null) {
+    return true;
+  }
+  const minAttr = element.getAttribute('data-age-min');
+  const maxAttr = element.getAttribute('data-age-max');
+  if (minAttr !== null && selectedAge < Number(minAttr)) {
+    return false;
+  }
+  if (maxAttr !== null && selectedAge > Number(maxAttr)) {
+    return false;
+  }
+  return true;
+}
+
 // ===========================
 // INITIALISERING
 // ===========================
@@ -83,6 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initializeMap();
   setupFilterButtons();
   setupFreeFilterButton();
+  setupAgeFilter();
   setupCoordinateHelper();
 });
 
@@ -115,6 +181,16 @@ function renderPin(activity, container) {
   pin.setAttribute('data-activity-id', activity.id);
   pin.setAttribute('data-category', activity.category);
   pin.setAttribute('data-free', isFreeActivity(activity.price) ? 'true' : 'false');
+
+  // Alder: sættes kun hvis den er defineret (bruges af aldersfilteret)
+  if (activity.age) {
+    if (typeof activity.age.min === 'number') {
+      pin.setAttribute('data-age-min', activity.age.min);
+    }
+    if (typeof activity.age.max === 'number') {
+      pin.setAttribute('data-age-max', activity.age.max);
+    }
+  }
 
   // Opret SVG cirkel ikon (lille prik)
   pin.innerHTML = `
@@ -160,7 +236,7 @@ function openPopup(activity) {
         </p>
         <p class="popup-row">
           <strong>🕐 Tid:</strong> ${escapeHtml(activity.time)}
-        </p>
+        </p>${renderAgeRow(activity.age)}
         <p class="popup-row">
           <strong>📝 Beskrivelse:</strong> ${escapeHtml(activity.description)}
         </p>
@@ -270,8 +346,44 @@ function setupFreeFilterButton() {
 }
 
 /**
- * Opdaterer synligheden af pins baseret på aktive kategorifiltre
- * og "Kun gratis"-filteret
+ * Sætter aldersfilteret op: en dropdown med "Alder: alle" og 1-24 år.
+ * Kan kombineres frit med kategori- og gratis-filteret.
+ */
+function setupAgeFilter() {
+  const filterContainer = document.getElementById('filter-buttons');
+
+  if (!filterContainer) {
+    return;
+  }
+
+  const select = document.createElement('select');
+  select.className = 'age-filter-select';
+  select.setAttribute('aria-label', 'Filtrér efter alder');
+
+  const allOption = document.createElement('option');
+  allOption.value = '';
+  allOption.textContent = 'Alder: alle';
+  select.appendChild(allOption);
+
+  for (let age = 1; age <= 24; age++) {
+    const option = document.createElement('option');
+    option.value = String(age);
+    option.textContent = `Alder: ${age} år`;
+    select.appendChild(option);
+  }
+
+  select.addEventListener('change', () => {
+    selectedAge = select.value === '' ? null : Number(select.value);
+    select.classList.toggle('active', selectedAge !== null);
+    updatePinVisibility();
+  });
+
+  filterContainer.appendChild(select);
+}
+
+/**
+ * Opdaterer synligheden af pins baseret på aktive kategorifiltre,
+ * "Kun gratis"-filteret og aldersfilteret
  */
 function updatePinVisibility() {
   const pins = document.querySelectorAll('.map-pin');
@@ -281,8 +393,9 @@ function updatePinVisibility() {
     const isCategoryActive = activeFilters[category];
     const isFree = pin.getAttribute('data-free') === 'true';
     const passesFreeFilter = !showOnlyFree || isFree;
+    const passesAge = passesAgeFilter(pin);
 
-    if (isCategoryActive && passesFreeFilter) {
+    if (isCategoryActive && passesFreeFilter && passesAge) {
       pin.classList.remove('hidden');
     } else {
       pin.classList.add('hidden');
