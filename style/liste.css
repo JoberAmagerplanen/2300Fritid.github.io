@@ -111,11 +111,12 @@
   opacity: 0.85;
 }
 
-/* Aldersfilter (dropdown) - pillform i samme stil som "Kun gratis" */
-.age-filter-select {
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 0.5rem 2.2rem 0.5rem 1.1rem;
+/* Aldersfilter - knap + udfoldeligt panel med runde aldersknapper */
+.age-filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
   border: 2px solid #555;
   border-radius: 50px;
   background-color: white;
@@ -125,25 +126,98 @@
   font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.9rem center;
-  background-size: 0.7rem;
 }
 
-.age-filter-select:hover {
+.age-filter-button:hover {
   opacity: 0.85;
 }
 
-.age-filter-select.active {
+.age-filter-button.active {
   background-color: #555;
   color: white;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
-.age-filter-select option {
-  color: black;
+.age-filter-arrow {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.3s ease;
+}
+
+.age-filter-button.open .age-filter-arrow {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.age-filter-panel {
+  flex: 0 0 100%;
+  max-width: 560px;
+  margin: 0.25rem auto 0 auto;
+  padding: 1rem 1.25rem;
   background-color: white;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  text-align: center;
+}
+
+.age-filter-panel[hidden],
+.age-reset-button[hidden] {
+  display: none;
+}
+
+.age-filter-hint {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.85rem;
+  color: #777;
+}
+
+.age-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.age-chip {
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 2px solid #555;
+  border-radius: 50%;
+  background-color: white;
+  color: #555;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.age-chip:hover {
+  transform: scale(1.08);
+}
+
+.age-chip.selected {
+  background-color: #555;
+  color: white;
+}
+
+.age-reset-button {
+  margin-top: 0.9rem;
+  padding: 0.35rem 0.9rem;
+  border: 2px solid #555;
+  border-radius: 50px;
+  background-color: white;
+  color: #555;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.age-reset-button:hover {
+  opacity: 0.85;
 }
 
 /* Ikke-aktiv tilstand (fravalgt filter) */
@@ -413,10 +487,9 @@
     font-size: 0.85rem;
   }
 
-  .age-filter-select {
-    padding: 0.45rem 2rem 0.45rem 0.9rem;
+  .age-filter-button {
+    padding: 0.45rem 0.9rem;
     font-size: 0.85rem;
-    background-position: right 0.8rem center;
   }
 
   .category-header h2 {
@@ -452,11 +525,19 @@
     min-width: 80px;
   }
 
-  .age-filter-select {
-    padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+  .age-filter-button {
+    padding: 0.4rem 0.75rem;
     font-size: 0.75rem;
-    min-width: 80px;
-    background-position: right 0.7rem center;
+  }
+
+  .age-filter-panel {
+    padding: 0.85rem 0.6rem;
+  }
+
+  .age-chip {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 0.8rem;
   }
 
   .category-header {
