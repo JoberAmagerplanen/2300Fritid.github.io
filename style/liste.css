@@ -111,6 +111,41 @@
   opacity: 0.85;
 }
 
+/* Aldersfilter (dropdown) - pillform i samme stil som "Kun gratis" */
+.age-filter-select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0.5rem 2.2rem 0.5rem 1.1rem;
+  border: 2px solid #555;
+  border-radius: 50px;
+  background-color: white;
+  color: #555;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 0.7rem;
+}
+
+.age-filter-select:hover {
+  opacity: 0.85;
+}
+
+.age-filter-select.active {
+  background-color: #555;
+  color: white;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.age-filter-select option {
+  color: black;
+  background-color: white;
+}
+
 /* Ikke-aktiv tilstand (fravalgt filter) */
 .filter-button:not(.active) {
   opacity: 0.45;
@@ -378,6 +413,12 @@
     font-size: 0.85rem;
   }
 
+  .age-filter-select {
+    padding: 0.45rem 2rem 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    background-position: right 0.8rem center;
+  }
+
   .category-header h2 {
     font-size: 1.4rem;
   }
@@ -409,6 +450,13 @@
     padding: 0.4rem 0.75rem;
     font-size: 0.75rem;
     min-width: 80px;
+  }
+
+  .age-filter-select {
+    padding: 0.4rem 1.8rem 0.4rem 0.75rem;
+    font-size: 0.75rem;
+    min-width: 80px;
+    background-position: right 0.7rem center;
   }
 
   .category-header {
