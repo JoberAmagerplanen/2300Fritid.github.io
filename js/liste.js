@@ -573,14 +573,12 @@ function getAgeText(age) {
 }
 
 /**
- * Renderer alder-rækken på listekortet. Ingen række, hvis aktiviteten
- * ikke har en alder.
+ * Renderer alder-rækken på listekortet. Har aktiviteten ingen alder,
+ * vises "For alle aldre".
  */
 function renderAgeInfoRow(age) {
-  const text = getAgeText(age);
-  if (!text) {
-    return '';
-  }
+  // Har aktiviteten ingen angivet alder, er den for alle aldre
+  const text = getAgeText(age) || 'For alle aldre';
   return `
       <div class="activity-info-row">
         <strong>👥</strong>
