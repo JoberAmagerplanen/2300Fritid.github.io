@@ -9,6 +9,17 @@
  * 
  * Så selvom billedet skalerer responsivt, placeres pins korrekt i forhold til billedets proportioner.
  * 
+ * ===== FELTER PÅ HVER AKTIVITET =====
+ * id, title, category, x, y, location, description, time, contact
+ * price: "Gratis" eller fx "Kræver betaling - ..." (vises som badge og bruges af "Kun gratis"-filteret)
+ * age:   (valgfri) alder, skrevet som én linje lige efter time:
+ *        age: { min: 8, max: 15, text: "valgfri tekst" }
+ *        - Alle tre nøgler er valgfrie (min, max, text).
+ *        - Aldersfilteret viser en aktivitet, hvis den valgte alder ligger mellem min og max.
+ *        - Mangler min eller max, er der ingen grænse på den side.
+ *        - Aktiviteter UDEN age-felt vises for alle aldre.
+ *        - Hvis text udelades, laves teksten automatisk: "8-15 år" / "Fra 13 år" / "Op til 10 år".
+ * 
  * ===== KATEGORI-MAPPING (id til kategori) =====
  * id: 1 = Bold (grøn #2ecc71)
  * id: 2 = Dans & bevægelse (blå #3498db)
@@ -41,6 +52,7 @@ const activities = [
     location: "Blå Bane",
     description: "Street fodbold med GAME. Fra 8-15 år – kræver ingen tilmelding, bare duk op!",
     time: "Fredage kl. 17-18",
+    age: { min: 8, max: 15 },
     contact: "https://www.instagram.com/game_weloveasphalt/",
     price: "Gratis"
   },
@@ -77,6 +89,7 @@ const activities = [
     location: "Sundby Idrætspark",
     description: "Åben onsdagstræning med B1908 - åbent for alle uanset køn, alder og fodboldevner.",
     time: "Onsdage kl. 12.30-14.30",
+    age: { text: "Alle aldre" },
     contact: "https://www.facebook.com/B1908",
     price: "Gratis"
   },
@@ -101,6 +114,7 @@ const activities = [
     location: "Blå Bane",
     description: "Street basket med GAME. Fra 8-15 år – kræver ingen tilmelding, bare duk op!",
     time: "Onsdage kl. 17-18",
+    age: { min: 8, max: 15 },
     contact: "https://www.instagram.com/game_weloveasphalt/",
     price: "Gratis"
   },
@@ -125,6 +139,7 @@ const activities = [
     location: "Buret på Prags Boulevard",
     description: "Mødested og aktiviteter for børn og unge mellem 10-17 år arrangeret af Ungeværket Amager Nordøst– kræver ikke klubmedlemsskab eller tilmelding, bare duk op!",
     time: "Alle hverdage kl. 14-17.30. Lørdage i ulige uger kl. 10.30-13.30",
+    age: { min: 10, max: 17 },
     contact: "https://fc-amagernordoest-kk.aula.dk/buret/om-buret",
     price: "Gratis"
   },
@@ -233,6 +248,7 @@ const activities = [
     location: "Nordøstamager Skole",
     description: "Kan du lide at danse, give den gas og lære nye moves? På holdet danser vi til fed musik og arbejder med forskellige genrer. Uanset om du har prøvet at danse før, eller det er første gang, er du velkommen. Dansene tilpasses, så alle kan følge med og have det sjovt. To hold fra 0.-9. klasse - kræver tilmelding.",
     time: "Onsdage kl. 17.15-18.15 & kl. 18.30-19.30",
+    age: { min: 5, max: 15, text: "0.-9. klasse" },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/hold/afro-0-3-kl-onsdag",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -245,6 +261,7 @@ const activities = [
     location: "Nordøstamager Skole",
     description: "Træd ind i K-pop-verdenen! Dette sjove og energifyldte dansehold er inspireret af bevægelserne og musikken fra dine yndlings K-pop-idoler. To hold fra 9-16 år - kræver tilmelding.",
     time: "Torsdage kl. 17-18 & kl. 18-19.30",
+    age: { min: 9, max: 16 },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/hold/k-pop-dance-9-12-ar-torsdag",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -257,6 +274,7 @@ const activities = [
     location: "Sundbyøsterhallen",
     description: "Gå til gymnastik med Amager SK. Forskellige gymnastikhold fra 1-14 år. Tjek linket under for at se de forskellige hold.",
     time: "Alle ugens dage",
+    age: { min: 1, max: 14 },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/sider/forside",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -269,6 +287,7 @@ const activities = [
     location: "Prismen",
     description: "Elsker du at danse, lege og bevæge dig til fed musik? Så kom med på Amager SK’s Afro dans og leg for børn i alderen 6–9 år! - kræver tilmelding.",
     time: "Fredage kl. 16-16:45",
+    age: { min: 6, max: 9 },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/hold/afrodans-og-leg-6-9-ar-fredag",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -281,6 +300,7 @@ const activities = [
     location: "Prismen",
     description: "Afro Fusion er en energisk dansestil, hvor afrikanske rytmer og dansetraditioner møder moderne musik og stilarter som hiphop, dancehall og R&B. Her danser vi til rytmer med masser af groove, attitude og personlighed, mens vi udforsker forskellige bevægelser og udtryk. For 10-13 år - kræver tilmelding.",
     time: "Fredage kl. 17-17:45",
+    age: { min: 10, max: 13 },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/hold/afro-fusion-10-13-ar-fredag",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -293,6 +313,7 @@ const activities = [
     location: "Sundbyøsterhallen",
     description: "Gå til gymnastik med Amager SK. To forskellige gymnastikhold for de 2-3 årige. Tjek linket under for at se de forskellige hold.",
     time: "Torsdage og lørdage",
+    age: { min: 2, max: 3 },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/sider/forside",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -305,6 +326,7 @@ const activities = [
     location: "Laden",
     description: "Boksning med Street Society for unge +13 år – kræver ingen tilmelding, bare duk op!",
     time: "Onsdag kl. 18-20 og søndag kl. 14-16",
+    age: { min: 13 },
     contact: "https://www.instagram.com/streetsocietydk/",
     price: "Gratis"
   },
@@ -317,6 +339,7 @@ const activities = [
     location: "Maskinhallen",
     description: "Bliv undervist i cirkusdiscipliner og fysisk teater af professionelle cirkusartister og performere. Lær bl.a. luftakrobatik, akrobatik på gulv, partnerakrobatik, linedans og jonglering. Vi har to hold: 7-9 år og 10-13 år - Kræver tilmelding.",
     time: "Onsdage",
+    age: { min: 7, max: 13, text: "7-9 år og 10-13 år" },
     contact: "https://www.glimtamager.dk/portfolio-item/centrifugal/",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -329,6 +352,7 @@ const activities = [
     location: "Maskinhallen",
     description: "Her er luftakrobatik i højsædet. Uanset om du tænder på at svæve i trapezen højt oppe under loftet eller svinge rundt i aerial silks er der plads til dig på Luftakrobatik. Vi skal skabe højt flyvende og poetisk samtidscirkus sammen, udforske cirkusdiscipliner og integrere fysisk teater og performance. Fra 13-18 år – Kræver tilmelding.",
     time: "Tirsdag kl. 16-18",
+    age: { min: 13, max: 18 },
     contact: "https://www.glimtamager.dk/portfolio-item/ungdomshold/ ",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
    },
@@ -341,6 +365,7 @@ const activities = [
     location: "Peder Lykke Skolen",
     description: "Bliv undervist i cirkusdiscipliner og fysisk teater af professionelle cirkusartister og performere. Lær bl.a. luftakrobatik, akrobatik på gulv, partnerakrobatik, linedans og jonglering. Vi har to hold: Fra 1.-3. klasse og 4.-6. klasse - Kræver tilmelding",
     time: "Mandage",
+    age: { min: 6, max: 12, text: "1.-3. klasse og 4.-6. klasse" },
     contact: "https://www.glimtamager.dk/portfolio-item/cirkushold-pederlykkeskolen/",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -353,6 +378,7 @@ const activities = [
     location: "Remisevej 14",
     description: "Kulturpiloterne er en gruppe børn og unge, der arbejder med forskellige former for kunst og kultur. Fra 10-16 år. Skriv og hør om vi har plads og hvornår det kan passe at du starter på holdet. Vi forventer, at du møder op hver gang, på samme vis som til alle andre fritidsaktiviteter.",
     time: "Eftermiddage",
+    age: { min: 10, max: 16 },
     contact: "https://kulturogfritids.kk.dk/huse/kulturpilot-amager",
     price: "Gratis"
   },
@@ -365,6 +391,7 @@ const activities = [
     location: "A-huset, Amagerfælledvej 73",
     description: "Yoga er en populær træningsform til at styrke og smidiggøre krop og sind. På dette hold kan du let være med, uanset om du har dyrket yoga før. Fra 15 år - kræver tilmelding.",
     time: "Tirsdage kl. 18.45-19.45",
+    age: { min: 15 },
     contact: "https://amagerhealthygirls.dk/yoga/",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -375,8 +402,9 @@ const activities = [
     x: 69.7,
     y: 23.3,
     location: "Frankrigsgade Svømmehal",
-    description: "Hold for begyndere, letøvede og øvede. Alle trænere og livreddere er kvinder og undervisningen foregår i afskærmede rum. Fra 6-17 år - Kræver tilmelding.",
+    description: "Hold for begyndere, letøvede og øvede. Alle trænere og livreddere er kvinder og undervisningen foregår i afskærmede rum. Fra 6-17 år - Kræver tilmelding.",
     time: "Søndage kl. 15.30-16.30",
+    age: { min: 6, max: 17 },
     contact: "https://amagerhealthygirls.dk/svomning/",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -389,6 +417,7 @@ const activities = [
     location: "A-huset, Amagerfælledvej 73",
     description: "Aerobic er en kombination af dans og fitness, hvor du får pulsen op og sved på panden. Aerobic er for alle uanset hvilken form du er i eller om du har dyrket motion i forvejen. Fra 13 år - kræver tilmelding.",
     time: "Tirsdage kl. 18.45-19.45",
+    age: { min: 13 },
     contact: "https://amagerhealthygirls.dk/zumba/",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -401,6 +430,7 @@ const activities = [
     location: "Dyvekeskolen",
     description: "Judotræning med fokus på motorik, beveægelse sjov og leg. Træningen foregår i skolens idrætssal. Fra 0.-2. klasses børn - kræver tilmelding.",
     time: "Mandage kl. 13-14",
+    age: { min: 5, max: 8, text: "0.-2. klasse" },
     contact: "https://www.amagerjudo.dk/hold-og-tilmeldinger/hold-og-traningstider",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -413,6 +443,7 @@ const activities = [
     location: "Peder Lykke Skolen",
     description: "Judotræning med fokus på motorik, beveægelse sjov og leg. Træningen foregår i skolens idrætssal. Fra 0.-3. klasses børn - kræver tilmelding.",
     time: "Torsdage kl. 14-15",
+    age: { min: 5, max: 9, text: "0.-3. klasse" },
     contact: "https://www.amagerjudo.dk/hold-og-tilmeldinger/hold-og-traningstider",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -425,6 +456,7 @@ const activities = [
     location: "Amager Fælled",
     description: "Rollespillet foregår i det magiske univers Jarkwelt. Her kan du være med selvom du aldrig har spillet rollespil før. Fra 7-13-år, men dispensation kan gives på begge sider. - Kræver tilmelding.",
     time: "Søndage i lige uger kl. 11-15.30",
+    age: { min: 7, max: 13 },
     contact: "https://juniorrollespil.dk/amager-faelled/",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -437,6 +469,7 @@ const activities = [
     location: "Skolen på Amagerbro",
     description: "Afro eller Afro Fusion er ikke én enkelt dansestil, men en dynamisk blanding af dansestilarter fra hele det afrikanske kontinent. Fra 6-8 år - kræver tilmelding.",
     time: "Torsdage kl. 16-16.45",
+    age: { min: 6, max: 8 },
     contact: "https://www.globalkidz.dk/holdoversigt/",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -449,6 +482,7 @@ const activities = [
     location: "Skolen på Amagerbro",
     description: "Afro eller Afro Fusion er ikke én enkelt dansestil, men en dynamisk blanding af dansestilarter fra hele det afrikanske kontinent. Fra 9-12 år - kræver tilmelding.",
     time: "Torsdage kl. 17-18",
+    age: { min: 9, max: 12 },
     contact: "https://www.globalkidz.dk/holdoversigt/",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
    },
@@ -461,6 +495,7 @@ const activities = [
     location: "Peder Lykke Skolen",
     description: "Håndbold for alle køn. For børn op til 10 år - kræver tilmelding",
     time: "Onsdage kl. 16-17",
+    age: { max: 10 },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/hold/amager-sk-u7-u9-u11-og-kkfo-hold",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -473,6 +508,7 @@ const activities = [
     location: "Dyvekeskolen",
     description: "Tre gymnastikhold med Amager SK. Fra 0.-5. klasse. Disse hold er en sjov og tryg introduktion til springgymnastikkens verden - kræver tilmelding.",
     time: "Mandage kl. 16-17, kl. 17-18 & kl. 18-19.30",
+    age: { min: 5, max: 11, text: "0.-5. klasse" },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/hold/springerne-0-1-kl-mandag",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
    },
@@ -485,6 +521,7 @@ const activities = [
     location: "Dyvekeskolen",
     description: "To gymnastikhold med Amager SK. Fra 4-6 år. Disse hold giver en tryg og legende introduktion til både gymnastik og foreningslivet - kræver tilmelding.",
     time: "Tirsdag kl. 16.15-17.15 & kl. 17.15-18.15",
+    age: { min: 4, max: 6 },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/hold/lopperne-4-5-ar-tirsdag",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
    },
@@ -497,6 +534,7 @@ const activities = [
     location: "A-huset, Amagerfælledvej 73",
     description: "Er du mellem 8-15 år - og vil du gerne gå til dans, hvor det vigtigste er at have det sjovt? Så kom og vær med. Du behøver ikke at have prøvet at danse før - Kræver ingen tilmelding, bare duk op!",
     time: "Mandage kl. 17-18",
+    age: { min: 8, max: 15 },
     contact: "https://www.instagram.com/game_weloveasphalt/",
     price: "Gratis"
     },
@@ -509,6 +547,7 @@ const activities = [
     location: "Englandsvej 61",
     description: "For børn og unge fra 14-18 år. I Joker har de unge mulighed for at få et frirum til at slappe af og hygge lige som de ønsker. Der er også månedlige ture og forskellige gratis eller billige aktiviteter, som man tilmelder sig gennem deres instagram (se link) - det kræver ingen tilmelding at være i UngeVærket, bare duk op!",
     time: "tirsdag, torsdag og søndag: 17:30-22:00",
+    age: { min: 14, max: 18 },
     contact: "https://www.instagram.com/ungevaerk_joker_garagen/",
     price: "Gratis"
     },
@@ -521,6 +560,7 @@ const activities = [
     location: "Brydes Allé 42",
     description: "For børn og unge fra 14-18 år. I Garagen har de unge mulighed for at få et frirum til at slappe af og hygge lige som de ønsker. Der er også månedlige ture og forskellige gratis eller billige aktiviteter, som man tilmelder sig gennem deres instagram (se link) - det kræver ingen tilmelding at være i UngeVærket, bare duk op!",
     time: "mandag, onsdag og fredag: 14:00-22:00, tirsdag og torsdag: 14:00-18:00",
+    age: { min: 14, max: 18 },
     contact: "https://www.instagram.com/ungevaerk_joker_garagen/",
     price: "Gratis"
     },
@@ -533,6 +573,7 @@ const activities = [
     location: "Brydes Allé 42",
     description: "Ungeværket er for børn og unge mellem 14 og 17 år. Alle unge er velkomne. I Ungeværket kan du blandt andet spille pool, billard, bordtennis og PlayStation. Derudover har vi et lydstudie, musik øvelokale, træningslokale og en stor sal hvor man blandt andet kan spille fodbold, basket og badminton - det kræver ingen tilmelding at være i UngeVærket, bare duk op!",     
     time: "mandag, onsdag og fredag: 14:00-22:00, tirsdag og torsdag: 14:00-18:00",
+    age: { min: 14, max: 17 },
     contact: "https://www.instagram.com/ungevaerk_nordoest/",
     price: "Gratis"
     },
@@ -545,6 +586,7 @@ const activities = [
     location: "Kvarterhuset, 2. sal",
     description: "Er du mellem 14-24 år og søger et fritidsjo? Så kom forbi fritidsjobcaféen, hvor du kan få hjælp til at skrive ansøgning, søge job, UU-vejledning, rådgivning i statsborgerskab, fritidsaktiviteter og meget mere - kræver ingen tilmelding, bare duk op!",     
     time: "mandage kl. 15-16.30",
+    age: { min: 14, max: 24 },
     contact: "https://amagerplanen.dk/495-2/",
     price: "Gratis"
     },
@@ -557,6 +599,7 @@ const activities = [
     location: "Kvarterhuset, 2. sal",
     description: "Sundby Bibliotek og lektiehjælpere fra Dansk Flygtningehjælp tilbyder gratis lektiehjælp på folkeskole- og gymnasieniveau til børn og voksne - kræver ingen tilmelding, bare duk op!",     
     time: "mandag-onsdag kl. 17-18.30",
+    age: { text: "Børn og voksne" },
     contact: "https://bibliotek.kk.dk/sundby-bibliotek/aktiviteter/radgivning/lektiehjaelp/lektiehjaelp",
     price: "Gratis"
     },
@@ -581,6 +624,7 @@ const activities = [
     location: "Sundbyøsterhallen",
     description: "To forskellige dansehold. MGP-dans for 6-8 år og Showmix for 8-11 år. Uanset om du har prøvet at danse før, eller det er første gang, er du velkommen",
     time: "Tirdage kl. 17-18 & 18-19",
+    age: { min: 6, max: 11, text: "MGP-dans: 6-8 år, Showmix: 8-11 år" },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/hold/mgp-dans-6-8-ar-tirsdag",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -593,6 +637,7 @@ const activities = [
     location: "Sundbyøsterhallen",
     description: "Gå til håndbold med Amager SK. Forskellige hold for både piger og drenge, voksne og børn helt ned til 1 år. Tjek linket under for at se de forskellige hold.",
     time: "Alle unges dage",
+    age: { min: 1, text: "Børn fra 1 år og voksne" },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/sider/forside",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -605,6 +650,7 @@ const activities = [
     location: "Sundbyøsterhallen",
     description: "Tre forskellige gymnastikhold for de 2-4 årige. hold. MGP-dans for 6-8 år og Showmix for 8-11 år. Tjek linket under for at se de forskellige hold.",
     time: "Mandage & tirdage",
+    age: { min: 2, max: 4 },
     contact: "https://www.amager-sk.dk/klub/amager-sk--3/sider/forside",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
@@ -617,6 +663,7 @@ const activities = [
     location: "Øresundsvej 8B",
     description: "Gå til kultur! Vi tilbyder et væld af forskellige fritidsaktiviteter tilrettelagt for børn og unge i alle aldre. Du kan fx gå til manga-tegningserie, teater, animation og stop-motion, musik og meget mere",     
     time: "hverdage",
+    age: { text: "Børn og unge i alle aldre" },
     contact: "https://bornekulturhusamar.kk.dk/hold",
     price: "Kræver betaling - vi kan hjælpe med at søge støtte til betaling"
   },
