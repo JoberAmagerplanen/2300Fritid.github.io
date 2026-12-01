@@ -28,8 +28,8 @@ const activeFilters = {
 // Holder styr på om "Kun gratis"-filteret er slået til
 let showOnlyFree = false;
 
-// Holder styr på valgt alder i aldersfilteret (null = alle aldre)
-let selectedAge = null;
+// Holder styr på valgte aldre i aldersfilteret (tom = alle aldre)
+const selectedAges = new Set();
 
 // Kategori-mapping (id til kategori)
 const categoryMap = {
@@ -145,8 +145,8 @@ function setupFreeFilterButton() {
 }
 
 /**
- * Sætter aldersfilteret op: en dropdown med "Alder: alle" og 1-24 år.
- * Kan kombineres frit med kategori- og gratis-filteret.
+ * Sætter aldersfilteret op: en "Alder"-knap, der folder runde aldersknapper (1-24 år) ud.
+ * Man kan vælge flere aldre på én gang. Kan kombineres frit med de andre filtre.
  */
 function setupAgeFilter() {
   const filterContainer = document.getElementById('filter-buttons');
@@ -155,29 +155,91 @@ function setupAgeFilter() {
     return;
   }
 
-  const select = document.createElement('select');
-  select.className = 'age-filter-select';
-  select.setAttribute('aria-label', 'Filtrér efter alder');
+  // Knappen, der folder aldersvælgeren ud og ind
+  const toggleButton = document.createElement('button');
+  toggleButton.type = 'button';
+  toggleButton.className = 'age-filter-button';
+  toggleButton.setAttribute('aria-expanded', 'false');
+  toggleButton.setAttribute('aria-controls', 'age-filter-panel');
 
-  const allOption = document.createElement('option');
-  allOption.value = '';
-  allOption.textContent = 'Alder: alle';
-  select.appendChild(allOption);
+  const toggleLabel = document.createElement('span');
+  toggleLabel.textContent = formatSelectedAges();
+  const toggleArrow = document.createElement('span');
+  toggleArrow.className = 'age-filter-arrow';
+  toggleArrow.setAttribute('aria-hidden', 'true');
+  toggleButton.appendChild(toggleLabel);
+  toggleButton.appendChild(toggleArrow);
 
-  for (let age = 1; age <= 24; age++) {
-    const option = document.createElement('option');
-    option.value = String(age);
-    option.textContent = `Alder: ${age} år`;
-    select.appendChild(option);
+  // Panelet med runde aldersknapper (1-24)
+  const panel = document.createElement('div');
+  panel.className = 'age-filter-panel';
+  panel.id = 'age-filter-panel';
+  panel.hidden = true;
+
+  const hint = document.createElement('p');
+  hint.className = 'age-filter-hint';
+  hint.textContent = 'Vælg en eller flere aldre';
+  panel.appendChild(hint);
+
+  const chipRow = document.createElement('div');
+  chipRow.className = 'age-chip-row';
+  panel.appendChild(chipRow);
+
+  const resetButton = document.createElement('button');
+  resetButton.type = 'button';
+  resetButton.className = 'age-reset-button';
+  resetButton.textContent = 'Nulstil alder';
+  resetButton.hidden = true;
+  panel.appendChild(resetButton);
+
+  // Opdaterer knappernes udseende og selve filtreringen
+  function refresh() {
+    chipRow.querySelectorAll('.age-chip').forEach(chip => {
+      const isSelected = selectedAges.has(Number(chip.getAttribute('data-age')));
+      chip.classList.toggle('selected', isSelected);
+      chip.setAttribute('aria-pressed', String(isSelected));
+    });
+    toggleLabel.textContent = formatSelectedAges();
+    toggleButton.classList.toggle('active', selectedAges.size > 0);
+    resetButton.hidden = selectedAges.size === 0;
+    updateVisibility();
   }
 
-  select.addEventListener('change', () => {
-    selectedAge = select.value === '' ? null : Number(select.value);
-    select.classList.toggle('active', selectedAge !== null);
-    updateVisibility();
+  for (let age = 1; age <= 24; age++) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'age-chip';
+    chip.textContent = String(age);
+    chip.setAttribute('data-age', String(age));
+    chip.setAttribute('aria-pressed', 'false');
+    chip.setAttribute('aria-label', `${age} år`);
+
+    chip.addEventListener('click', () => {
+      if (selectedAges.has(age)) {
+        selectedAges.delete(age);
+      } else {
+        selectedAges.add(age);
+      }
+      refresh();
+    });
+
+    chipRow.appendChild(chip);
+  }
+
+  resetButton.addEventListener('click', () => {
+    selectedAges.clear();
+    refresh();
   });
 
-  filterContainer.appendChild(select);
+  toggleButton.addEventListener('click', () => {
+    const willOpen = panel.hidden;
+    panel.hidden = !willOpen;
+    toggleButton.setAttribute('aria-expanded', String(willOpen));
+    toggleButton.classList.toggle('open', willOpen);
+  });
+
+  filterContainer.appendChild(toggleButton);
+  filterContainer.appendChild(panel);
 }
 
 // ===========================
@@ -323,23 +385,50 @@ function renderActivityCard(activity) {
 // ===========================
 
 /**
- * Tjekker om en valgt alder passer til et kort.
- * Ingen valgt alder = alt passer. Mangler kortet min/max, har det
+ * Laver teksten på alder-knappen ud fra de valgte aldre.
+ * Efterfølgende aldre samles: 10, 11, 12 bliver til "Alder: 10-12 år".
+ */
+function formatSelectedAges() {
+  const ages = Array.from(selectedAges).sort((a, b) => a - b);
+  if (ages.length === 0) {
+    return 'Alder: alle';
+  }
+  const parts = [];
+  let start = ages[0];
+  let prev = ages[0];
+  for (let i = 1; i <= ages.length; i++) {
+    const current = ages[i];
+    if (current === prev + 1) {
+      prev = current;
+      continue;
+    }
+    parts.push(start === prev ? String(start) : `${start}-${prev}`);
+    start = current;
+    prev = current;
+  }
+  return `Alder: ${parts.join(', ')} år`;
+}
+
+/**
+ * Tjekker om mindst én af de valgte aldre passer til et kort.
+ * Ingen valgte aldre = alt passer. Mangler kortet min/max, har det
  * ingen grænse på den side (og aktiviteter helt uden alder vises for alle).
  */
 function passesAgeFilter(element) {
-  if (selectedAge === null) {
+  if (selectedAges.size === 0) {
     return true;
   }
   const minAttr = element.getAttribute('data-age-min');
   const maxAttr = element.getAttribute('data-age-max');
-  if (minAttr !== null && selectedAge < Number(minAttr)) {
-    return false;
+  const min = minAttr === null ? null : Number(minAttr);
+  const max = maxAttr === null ? null : Number(maxAttr);
+  // Vis, hvis mindst én af de valgte aldre ligger inden for min/max
+  for (const age of selectedAges) {
+    if ((min === null || age >= min) && (max === null || age <= max)) {
+      return true;
+    }
   }
-  if (maxAttr !== null && selectedAge > Number(maxAttr)) {
-    return false;
-  }
-  return true;
+  return false;
 }
 
 /**
