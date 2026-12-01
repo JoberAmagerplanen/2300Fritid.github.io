@@ -106,14 +106,12 @@ function getAgeText(age) {
 }
 
 /**
- * Renderer alder-rækken i popup'en. Ingen række, hvis aktiviteten
- * ikke har en alder.
+ * Renderer alder-rækken i popup'en. Har aktiviteten ingen alder,
+ * vises "For alle aldre".
  */
 function renderAgeRow(age) {
-  const text = getAgeText(age);
-  if (!text) {
-    return '';
-  }
+  // Har aktiviteten ingen angivet alder, er den for alle aldre
+  const text = getAgeText(age) || 'For alle aldre';
   return `
         <p class="popup-row">
           <strong>👥 Alder:</strong> ${escapeHtml(text)}
