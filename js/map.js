@@ -373,8 +373,9 @@ function setupFreeFilterButton() {
 }
 
 /**
- * Sætter aldersfilteret op: en "Alder"-knap, der folder runde aldersknapper (1-24 år) ud.
- * Man kan vælge flere aldre på én gang. Kan kombineres frit med de andre filtre.
+ * Sætter aldersfilteret op: en dropdown med "Alle aldre" og 1-24 år.
+ * Man kan vælge flere aldre på én gang (menuen bliver åben, mens man vælger).
+ * Kan kombineres frit med de andre filtre.
  */
 function setupAgeFilter() {
   const filterContainer = document.getElementById('filter-buttons');
@@ -383,66 +384,54 @@ function setupAgeFilter() {
     return;
   }
 
-  // Knappen, der folder aldersvælgeren ud og ind
+  // Omslag, så menuen kan placeres lige under knappen
+  const wrapper = document.createElement('div');
+  wrapper.className = 'age-filter-dropdown';
+
+  // Selve dropdown-knappen (samme udseende som en almindelig pille-dropdown)
   const toggleButton = document.createElement('button');
   toggleButton.type = 'button';
-  toggleButton.className = 'age-filter-button';
+  toggleButton.className = 'age-filter-select';
+  toggleButton.setAttribute('aria-haspopup', 'listbox');
   toggleButton.setAttribute('aria-expanded', 'false');
-  toggleButton.setAttribute('aria-controls', 'age-filter-panel');
+  toggleButton.setAttribute('aria-label', 'Filtrér efter alder (vælg en eller flere)');
+  toggleButton.textContent = formatSelectedAges();
 
-  const toggleLabel = document.createElement('span');
-  toggleLabel.textContent = formatSelectedAges();
-  const toggleArrow = document.createElement('span');
-  toggleArrow.className = 'age-filter-arrow';
-  toggleArrow.setAttribute('aria-hidden', 'true');
-  toggleButton.appendChild(toggleLabel);
-  toggleButton.appendChild(toggleArrow);
+  // Menuen, hvor man kan vælge flere aldre
+  const menu = document.createElement('div');
+  menu.className = 'age-filter-menu';
+  menu.setAttribute('role', 'listbox');
+  menu.setAttribute('aria-multiselectable', 'true');
+  menu.hidden = true;
 
-  // Panelet med runde aldersknapper (1-24)
-  const panel = document.createElement('div');
-  panel.className = 'age-filter-panel';
-  panel.id = 'age-filter-panel';
-  panel.hidden = true;
+  function createOption(label, extraClass) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'age-option' + (extraClass ? ' ' + extraClass : '');
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
 
-  const hint = document.createElement('p');
-  hint.className = 'age-filter-hint';
-  hint.textContent = 'Vælg en eller flere aldre';
-  panel.appendChild(hint);
+    const check = document.createElement('span');
+    check.className = 'age-option-check';
+    check.setAttribute('aria-hidden', 'true');
 
-  const chipRow = document.createElement('div');
-  chipRow.className = 'age-chip-row';
-  panel.appendChild(chipRow);
+    const text = document.createElement('span');
+    text.textContent = label;
 
-  const resetButton = document.createElement('button');
-  resetButton.type = 'button';
-  resetButton.className = 'age-reset-button';
-  resetButton.textContent = 'Nulstil alder';
-  resetButton.hidden = true;
-  panel.appendChild(resetButton);
-
-  // Opdaterer knappernes udseende og selve filtreringen
-  function refresh() {
-    chipRow.querySelectorAll('.age-chip').forEach(chip => {
-      const isSelected = selectedAges.has(Number(chip.getAttribute('data-age')));
-      chip.classList.toggle('selected', isSelected);
-      chip.setAttribute('aria-pressed', String(isSelected));
-    });
-    toggleLabel.textContent = formatSelectedAges();
-    toggleButton.classList.toggle('active', selectedAges.size > 0);
-    resetButton.hidden = selectedAges.size === 0;
-    updatePinVisibility();
+    option.appendChild(check);
+    option.appendChild(text);
+    return option;
   }
 
-  for (let age = 1; age <= 24; age++) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'age-chip';
-    chip.textContent = String(age);
-    chip.setAttribute('data-age', String(age));
-    chip.setAttribute('aria-pressed', 'false');
-    chip.setAttribute('aria-label', `${age} år`);
+  // Første valg: "Alle aldre" (nulstiller)
+  const allOption = createOption('Alle aldre', 'age-option-all');
+  menu.appendChild(allOption);
 
-    chip.addEventListener('click', () => {
+  const ageOptions = [];
+  for (let age = 1; age <= 24; age++) {
+    const option = createOption(`${age} år`);
+    option.setAttribute('data-age', String(age));
+    option.addEventListener('click', () => {
       if (selectedAges.has(age)) {
         selectedAges.delete(age);
       } else {
@@ -450,24 +439,76 @@ function setupAgeFilter() {
       }
       refresh();
     });
-
-    chipRow.appendChild(chip);
+    ageOptions.push(option);
+    menu.appendChild(option);
   }
 
-  resetButton.addEventListener('click', () => {
+  allOption.addEventListener('click', () => {
     selectedAges.clear();
     refresh();
   });
 
+  // Opdaterer afkrydsninger, knaptekst og selve filtreringen
+  function refresh() {
+    ageOptions.forEach(option => {
+      const isSelected = selectedAges.has(Number(option.getAttribute('data-age')));
+      option.classList.toggle('selected', isSelected);
+      option.setAttribute('aria-selected', String(isSelected));
+    });
+    const noneSelected = selectedAges.size === 0;
+    allOption.classList.toggle('selected', noneSelected);
+    allOption.setAttribute('aria-selected', String(noneSelected));
+    toggleButton.textContent = formatSelectedAges();
+    toggleButton.classList.toggle('active', !noneSelected);
+    updatePinVisibility();
+  }
+
+  function openMenu() {
+    menu.hidden = false;
+    toggleButton.setAttribute('aria-expanded', 'true');
+    // Hvis menuen ville stikke ud over skærmens højre kant, så justér til højre
+    menu.style.left = '0';
+    menu.style.right = 'auto';
+    const rect = menu.getBoundingClientRect();
+    if (rect.right > window.innerWidth - 8) {
+      menu.style.left = 'auto';
+      menu.style.right = '0';
+    }
+  }
+
+  function closeMenu() {
+    menu.hidden = true;
+    toggleButton.setAttribute('aria-expanded', 'false');
+  }
+
   toggleButton.addEventListener('click', () => {
-    const willOpen = panel.hidden;
-    panel.hidden = !willOpen;
-    toggleButton.setAttribute('aria-expanded', String(willOpen));
-    toggleButton.classList.toggle('open', willOpen);
+    if (menu.hidden) {
+      openMenu();
+    } else {
+      closeMenu();
+    }
   });
 
-  filterContainer.appendChild(toggleButton);
-  filterContainer.appendChild(panel);
+  // Luk menuen ved klik udenfor og med Escape
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !wrapper.contains(e.target)) {
+      closeMenu();
+    }
+  });
+
+  wrapper.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      closeMenu();
+      toggleButton.focus();
+    }
+  });
+
+  allOption.classList.add('selected');
+  allOption.setAttribute('aria-selected', 'true');
+
+  wrapper.appendChild(toggleButton);
+  wrapper.appendChild(menu);
+  filterContainer.appendChild(wrapper);
 }
 
 /**
