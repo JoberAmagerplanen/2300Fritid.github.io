@@ -8,6 +8,7 @@
  * - Grupperer aktiviteter efter kategori
  * - Filter-buttons til at vise/skjule kategorier (klik isolerer en kategori)
  * - "Kun gratis"-knap, der kan kombineres med kategorifiltrene
+ * - Aldersfilter (dropdown), der kan kombineres med de andre filtre
  * - Responsive aktivitetskort
  */
 
@@ -26,6 +27,9 @@ const activeFilters = {
 
 // Holder styr på om "Kun gratis"-filteret er slået til
 let showOnlyFree = false;
+
+// Holder styr på valgt alder i aldersfilteret (null = alle aldre)
+let selectedAge = null;
 
 // Kategori-mapping (id til kategori)
 const categoryMap = {
@@ -52,6 +56,7 @@ const categoryClassMap = {
 document.addEventListener('DOMContentLoaded', () => {
   setupFilterButtons();
   setupFreeFilterButton();
+  setupAgeFilter();
   renderActivitiesList();
 });
 
@@ -137,6 +142,42 @@ function setupFreeFilterButton() {
   });
 
   filterContainer.appendChild(button);
+}
+
+/**
+ * Sætter aldersfilteret op: en dropdown med "Alder: alle" og 1-24 år.
+ * Kan kombineres frit med kategori- og gratis-filteret.
+ */
+function setupAgeFilter() {
+  const filterContainer = document.getElementById('filter-buttons');
+
+  if (!filterContainer) {
+    return;
+  }
+
+  const select = document.createElement('select');
+  select.className = 'age-filter-select';
+  select.setAttribute('aria-label', 'Filtrér efter alder');
+
+  const allOption = document.createElement('option');
+  allOption.value = '';
+  allOption.textContent = 'Alder: alle';
+  select.appendChild(allOption);
+
+  for (let age = 1; age <= 24; age++) {
+    const option = document.createElement('option');
+    option.value = String(age);
+    option.textContent = `Alder: ${age} år`;
+    select.appendChild(option);
+  }
+
+  select.addEventListener('change', () => {
+    selectedAge = select.value === '' ? null : Number(select.value);
+    select.classList.toggle('active', selectedAge !== null);
+    updateVisibility();
+  });
+
+  filterContainer.appendChild(select);
 }
 
 // ===========================
@@ -237,6 +278,16 @@ function renderActivityCard(activity) {
   // Bruges af gratis-filteret til at afgøre om kortet skal vises/skjules
   card.setAttribute('data-free', isFreeActivity(activity.price) ? 'true' : 'false');
 
+  // Alder: sættes kun hvis den er defineret (bruges af aldersfilteret)
+  if (activity.age) {
+    if (typeof activity.age.min === 'number') {
+      card.setAttribute('data-age-min', activity.age.min);
+    }
+    if (typeof activity.age.max === 'number') {
+      card.setAttribute('data-age-max', activity.age.max);
+    }
+  }
+
   card.innerHTML = `
     <h3 class="activity-title">${escapeHtml(activity.title)}</h3>
     <div class="badge-row">
@@ -252,7 +303,7 @@ function renderActivityCard(activity) {
       <div class="activity-info-row">
         <strong>🕐</strong>
         <span>${escapeHtml(activity.time)}</span>
-      </div>
+      </div>${renderAgeInfoRow(activity.age)}
       <div class="activity-info-row">
         <strong>📞</strong>
         <span>${formatContact(activity.contact)}</span>
@@ -272,8 +323,28 @@ function renderActivityCard(activity) {
 // ===========================
 
 /**
+ * Tjekker om en valgt alder passer til et kort.
+ * Ingen valgt alder = alt passer. Mangler kortet min/max, har det
+ * ingen grænse på den side (og aktiviteter helt uden alder vises for alle).
+ */
+function passesAgeFilter(element) {
+  if (selectedAge === null) {
+    return true;
+  }
+  const minAttr = element.getAttribute('data-age-min');
+  const maxAttr = element.getAttribute('data-age-max');
+  if (minAttr !== null && selectedAge < Number(minAttr)) {
+    return false;
+  }
+  if (maxAttr !== null && selectedAge > Number(maxAttr)) {
+    return false;
+  }
+  return true;
+}
+
+/**
  * Opdaterer synligheden af kategorisektioner OG enkelte aktivitetskort,
- * baseret på både kategorifiltre og "Kun gratis"-filteret.
+ * baseret på kategorifiltre, "Kun gratis"-filteret og aldersfilteret.
  */
 function updateVisibility() {
   const sections = document.querySelectorAll('.category-section');
@@ -289,31 +360,33 @@ function updateVisibility() {
       return;
     }
 
-    // Inden for en synlig kategori: skjul evt. ikke-gratis kort,
-    // hvis "Kun gratis" er slået til
+    // Inden for en synlig kategori: skjul kort, der ikke matcher
+    // "Kun gratis" og/eller den valgte alder
     const cards = section.querySelectorAll('.activity-card');
     let visibleCount = 0;
 
     cards.forEach(card => {
       const isFree = card.getAttribute('data-free') === 'true';
-      const shouldHide = showOnlyFree && !isFree;
+      const passesFree = !showOnlyFree || isFree;
+      const passesAge = passesAgeFilter(card);
+      const shouldHide = !(passesFree && passesAge);
       card.classList.toggle('hidden', shouldHide);
       if (!shouldHide) {
         visibleCount++;
       }
     });
 
-    // Vis en besked, hvis "Kun gratis" filtrerer en hel kategori helt væk
-    let noFreeMessage = section.querySelector('.category-empty.free-filter-empty');
-    if (showOnlyFree && visibleCount === 0 && cards.length > 0) {
-      if (!noFreeMessage) {
-        noFreeMessage = document.createElement('div');
-        noFreeMessage.className = 'category-empty free-filter-empty';
-        noFreeMessage.textContent = 'Ingen gratis aktiviteter i denne kategori lige nu.';
-        section.appendChild(noFreeMessage);
+    // Vis en besked, hvis filtrene tilsammen skjuler en hel kategori
+    let emptyMessage = section.querySelector('.category-empty.filter-empty');
+    if (visibleCount === 0 && cards.length > 0) {
+      if (!emptyMessage) {
+        emptyMessage = document.createElement('div');
+        emptyMessage.className = 'category-empty filter-empty';
+        emptyMessage.textContent = 'Ingen aktiviteter i denne kategori matcher dine valg lige nu.';
+        section.appendChild(emptyMessage);
       }
-    } else if (noFreeMessage) {
-      noFreeMessage.remove();
+    } else if (emptyMessage) {
+      emptyMessage.remove();
     }
   });
 }
@@ -340,6 +413,49 @@ function renderPriceBadge(price) {
   }
   const priceClass = isFreeActivity(price) ? 'price-free' : 'price-paid';
   return `<span class="price-badge ${priceClass}">${escapeHtml(price)}</span>`;
+}
+
+/**
+ * Giver den tekst, der skal vises for en aktivitets alder.
+ * Bruger "text" hvis den findes, ellers genereres den ud fra min/max:
+ * "8-15 år" / "Fra 13 år" / "Op til 10 år".
+ * Returnerer en tom streng, hvis der ikke er noget at vise.
+ */
+function getAgeText(age) {
+  if (!age) {
+    return '';
+  }
+  if (age.text && age.text.trim()) {
+    return age.text.trim();
+  }
+  const hasMin = typeof age.min === 'number';
+  const hasMax = typeof age.max === 'number';
+  if (hasMin && hasMax) {
+    return `${age.min}-${age.max} år`;
+  }
+  if (hasMin) {
+    return `Fra ${age.min} år`;
+  }
+  if (hasMax) {
+    return `Op til ${age.max} år`;
+  }
+  return '';
+}
+
+/**
+ * Renderer alder-rækken på listekortet. Ingen række, hvis aktiviteten
+ * ikke har en alder.
+ */
+function renderAgeInfoRow(age) {
+  const text = getAgeText(age);
+  if (!text) {
+    return '';
+  }
+  return `
+      <div class="activity-info-row">
+        <strong>👥</strong>
+        <span>${escapeHtml(text)}</span>
+      </div>`;
 }
 
 /**
