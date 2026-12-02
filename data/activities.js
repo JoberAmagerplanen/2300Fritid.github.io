@@ -45,19 +45,6 @@ const activities = [
   },
   {
     id: 1,
-    title: "Street fodbold (GAME)",
-    category: "Bold",
-    x: 44.8,
-    y: 54.2,
-    location: "Blå Bane",
-    description: "Street fodbold med GAME. Fra 8-15 år – kræver ingen tilmelding, bare duk op!",
-    time: "Fredage kl. 17-18",
-    age: { min: 8, max: 15 },
-    contact: "https://www.instagram.com/game_weloveasphalt/",
-    price: "Gratis"
-  },
-  {
-    id: 1,
     title: "Street café for piger (Street Society)",
     category: "Bold",
     x: 43.9,
@@ -103,19 +90,6 @@ const activities = [
     description: "Containeren er åben og man kan låne forskelligt udstyr hyggelige og sjove aktiviteter sammen med to trænere fra Idrætsprojektet – kræver ingen tilmelding, bare duk op!",
     time: "Tirsdage kl. 16-18",
     contact: "Cecilie på tlf. 20 14 80 18",
-    price: "Gratis"
-  },
-  {
-    id: 5,
-    title: "Street basket (GAME)",
-    category: "Bold",
-    x: 46.4,
-    y: 54.2,
-    location: "Blå Bane",
-    description: "Street basket med GAME. Fra 8-15 år – kræver ingen tilmelding, bare duk op!",
-    time: "Onsdage kl. 17-18",
-    age: { min: 8, max: 15 },
-    contact: "https://www.instagram.com/game_weloveasphalt/",
     price: "Gratis"
   },
   {
