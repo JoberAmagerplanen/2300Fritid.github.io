@@ -16,4 +16,13 @@ const events = [
     location: "Lykkebazaren",
     description: "Kom til genbrugsgavemarked og find gratis gaver til børn og voksne. Julegaver, adventsgaver, pakkelegsgaver eller mandelgaver. Uanset hvilken slags, du søger er du velkommen. Hvis du selv har noget du vil give videre, som kunne blive til en god gave for en anden, så tag det med. Du kan pakke dine gaver flot ind med genbrugspapir, -tekstiler og -bånd. Nyd en forfriskning og ønsk glædelig jul til dine naboer, skolekammerater, venner eller andre fra dit lokalområde. Det er gratis at være med."
   },
+    {
+    id: 3,
+    title: "FerieCamp: Gratis aktiviteter for børn i juleferien",
+    dateStart: "2026-12-27",
+    dateEnd: "2026-12-30",
+    time: "Kommer snart",
+    location: "Kommer snart",
+    description: "Kom og få en sjov og spændende juleferie! Der er masser af gratis aktiviteter, hvor du kan udfolde dig kreativt, prøve nye ting, bevæge kroppen og møde andre børn."
+  },
 ];
