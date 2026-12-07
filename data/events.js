@@ -18,11 +18,11 @@ const events = [
   },
     {
     id: 3,
-    title: "FerieCamp: Gratis aktiviteter for børn i juleferien",
+    title: "FerieCamp: Gratis aktiviteter for børn fra 6-12 år i juleferien",
     dateStart: "2026-12-27",
     dateEnd: "2026-12-30",
-    time: "Kommer snart",
-    location: "Kommer snart",
-    description: "Kom og få en sjov og spændende juleferie! Der er masser af gratis aktiviteter, hvor du kan udfolde dig kreativt, prøve nye ting, bevæge kroppen og møde andre børn."
+    time: "9:30-16:00",
+    location: "Sundby Idrætspark",
+    description: "Kom og få en sjov og spændende juleferie! Der er masser af gratis aktiviteter, hvor du kan udfolde dig kreativt, prøve nye ting, bevæge kroppen og møde andre børn. Se programmet her: https://feriecamp.kk.dk/sites/default/files/2026-12/FerieCamp%20-%20Junior_Amager%20_0.pdf"
   },
 ];
