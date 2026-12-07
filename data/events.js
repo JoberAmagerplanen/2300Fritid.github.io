@@ -1,7 +1,7 @@
 const events = [
    {
     id: 1,
-    title: "LYSKUNST til lysfestivalen i Københavne",
+    title: "LYSKUNST til lysfestivalen i København",
     dateStart: "2026-11-24",
     dateEnd: "2026-12-15",
     time: "15:30–18:00",
